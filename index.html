@@ -246,6 +246,20 @@
                     </button>
                 </div>
 
+                <!-- Banner de Control Periódico (Peso y Medidas) -->
+                <div id="dash-checkin-banner" class="hidden bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 id="dash-checkin-title" class="text-sm font-bold text-slate-900 dark:text-white">Control programado</h3>
+                            <p id="dash-checkin-text" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <div id="dash-checkin-actions" class="flex items-center gap-2 shrink-0"></div>
+                </div>
+
                 <!-- Tarjetas KPI (Fila 1: Métricas Corporales) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- KPI 1: Peso Actual -->
@@ -376,7 +390,7 @@
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <h3 class="text-base font-bold text-slate-900 dark:text-white">Evolución del Peso Corporal</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Peso diario, tendencia y meta objetivo (kg)</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Peso registrado, tendencia y meta objetivo (kg)</p>
                             </div>
                         </div>
                         <div class="relative h-64 sm:h-72 w-full">
@@ -441,15 +455,20 @@
                 <!-- Grid de Módulos Diarios -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                    <!-- 1. Peso y Composición Corporal -->
+                    <!-- 1. Peso y Composición Corporal (Visible solo cuando toca control) -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 space-y-4">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                                <i data-lucide="scale" class="w-4 h-4"></i>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                    <i data-lucide="scale" class="w-4 h-4"></i>
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">Peso y Composición</h3>
                             </div>
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white">Peso y Composición</h3>
+                            <span id="daily-weight-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">¡Hoy toca pesaje!</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+                        <!-- Campos de Peso (solo visibles cuando toca control o ya tiene registro) -->
+                        <div id="daily-weight-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Peso (kg)</label>
                                 <input type="number" step="0.1" id="daily-weight" placeholder="Ej. 78.5" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
@@ -462,6 +481,17 @@
                                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">% Músculo (opc.)</label>
                                 <input type="number" step="0.1" id="daily-muscle" placeholder="Ej. 38.0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
                             </div>
+                        </div>
+
+                        <!-- Aviso cuando aún no toca pesarse -->
+                        <div id="daily-weight-locked" class="hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p id="daily-weight-locked-title" class="text-xs font-bold text-slate-800 dark:text-slate-200">Aún no toca control de peso</p>
+                                <p id="daily-weight-locked-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                            </div>
+                            <button type="button" onclick="forceShowWeightCard()" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0 text-left sm:text-right">
+                                Registrar de todos modos
+                            </button>
                         </div>
                     </div>
 
@@ -496,7 +526,7 @@
                             </div>
                             <div>
                                 <h3 class="text-base font-bold text-slate-900 dark:text-white">¿Qué comiste hoy? (Calorías y Macros)</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Elige un alimento común para autocompletar o ingresa uno personalizado</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Filtra por categoría y alimento para autocompletar o ingrésalo manual</p>
                             </div>
                         </div>
                         <div class="text-right">
@@ -505,18 +535,29 @@
                         </div>
                     </div>
 
-                    <!-- Buscador / Selector Rápido de Alimentos Comunes -->
-                    <div class="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 p-3.5 rounded-xl flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-                        <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 shrink-0">
-                            <i data-lucide="search" class="w-4 h-4"></i>
-                            <span class="text-xs font-bold">Alimento rápido:</span>
+                    <!-- Listas Desplegables Dependientes (Categoría -> Alimento -> Porción) -->
+                    <div class="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 p-3.5 rounded-xl space-y-2.5">
+                        <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+                            <i data-lucide="filter" class="w-4 h-4"></i>
+                            <span class="text-xs font-bold">Selector rápido por categoría:</span>
                         </div>
-                        <select id="quick-food-select" onchange="applyQuickFood()" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="">-- Selecciona un alimento común para autocompletar --</option>
-                        </select>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Porción:</label>
-                            <input type="number" id="meal-qty" value="1" min="0.25" step="0.25" oninput="scaleQuickFood()" class="w-16 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-bold text-center outline-none">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">1. Categoría</label>
+                                <select id="quick-food-category" onchange="onFoodCategoryChange()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">-- Elige una categoría --</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">2. Alimento</label>
+                                <select id="quick-food-select" onchange="applyQuickFood()" disabled class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-60">
+                                    <option value="">-- Primero selecciona una categoría --</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Porción</label>
+                                <input type="number" id="meal-qty" value="1" min="0.25" step="0.25" oninput="scaleQuickFood()" class="w-full px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-bold text-center outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
                         </div>
                     </div>
 
@@ -717,42 +758,62 @@
                 <div id="meas-comparison-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Formulario de Nueva Medición -->
+                    <!-- Formulario de Nueva Medición (Controlado por frecuencia) -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 space-y-4">
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Registrar Medidas (cm)</h3>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Fecha</label>
-                            <input type="date" id="meas-date" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold outline-none">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white">Registrar Medidas (cm)</h3>
+                            <span id="meas-due-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">¡Hoy toca!</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
+
+                        <div id="meas-form-fields" class="space-y-4">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">Cintura (cm)</label>
-                                <input type="number" step="0.1" id="meas-waist" placeholder="88.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Fecha</label>
+                                <input type="date" id="meas-date" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold outline-none">
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">Cadera (cm)</label>
-                                <input type="number" step="0.1" id="meas-hip" placeholder="98.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Cintura (cm)</label>
+                                    <input type="number" step="0.1" id="meas-waist" placeholder="88.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Cadera (cm)</label>
+                                    <input type="number" step="0.1" id="meas-hip" placeholder="98.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Pecho (cm)</label>
+                                    <input type="number" step="0.1" id="meas-chest" placeholder="96.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Cuello (cm)</label>
+                                    <input type="number" step="0.1" id="meas-neck" placeholder="38.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Brazo (cm)</label>
+                                    <input type="number" step="0.1" id="meas-arm" placeholder="32.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Muslo (cm)</label>
+                                    <input type="number" step="0.1" id="meas-thigh" placeholder="56.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">Pecho (cm)</label>
-                                <input type="number" step="0.1" id="meas-chest" placeholder="96.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">Cuello (cm)</label>
-                                <input type="number" step="0.1" id="meas-neck" placeholder="38.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">Brazo (cm)</label>
-                                <input type="number" step="0.1" id="meas-arm" placeholder="32.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">Muslo (cm)</label>
-                                <input type="number" step="0.1" id="meas-thigh" placeholder="56.0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
-                            </div>
+                            <button onclick="saveMeasurement()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition">
+                                Guardar Medidas
+                            </button>
                         </div>
-                        <button onclick="saveMeasurement()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition">
-                            Guardar Medidas
-                        </button>
+
+                        <!-- Aviso cuando aún no toca tomar medidas -->
+                        <div id="meas-locked-card" class="hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 p-5 text-center space-y-3">
+                            <div class="w-11 h-11 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p id="meas-locked-title" class="text-sm font-bold text-slate-800 dark:text-white">Próxima toma de medidas</p>
+                                <p id="meas-locked-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+                            </div>
+                            <button type="button" onclick="forceShowMeasForm()" class="inline-block text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline pt-1">
+                                Registrar fuera de fecha
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Gráfica de Evolución de Medidas -->
@@ -891,6 +952,17 @@
                                     <option value="1.725">Activo (6-7 días/semana)</option>
                                     <option value="1.9">Muy activo (trabajo físico / 2x día)</option>
                                 </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Frecuencia de Control de Peso y Medidas</label>
+                                <select id="prof-checkin-days" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium outline-none">
+                                    <option value="5">Cada 5 días</option>
+                                    <option value="7">Cada 7 días (Semanal)</option>
+                                    <option value="8" selected>Cada 8 días (Recomendado)</option>
+                                    <option value="10">Cada 10 días</option>
+                                    <option value="15">Cada 15 días (Quincenal)</option>
+                                </select>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">La opción para registrar peso y medidas aparecerá automáticamente solo cuando se cumpla este plazo.</p>
                             </div>
                         </div>
 
@@ -1065,34 +1137,160 @@
                 water: 2500,
                 steps: 8000
             },
-            theme: 'light'
+            theme: 'light',
+            checkinIntervalDays: 8
         };
         let dailyLogsMap = {};
         let measurementsMap = {};
 
-        // Base de datos de alimentos comunes (por 1 porción estándar)
+        // Catálogo amplio de alimentos por categorías (Listas desplegables dependientes)
         const COMMON_FOODS = [
-            { name: 'Huevo cocido / revuelto (1 und)', cal: 78, prot: 6, carb: 1, fat: 5 },
-            { name: 'Pechuga de pollo a la plancha (150g)', cal: 248, prot: 46, carb: 0, fat: 5 },
-            { name: 'Arroz blanco cocido (1 taza / 150g)', cal: 195, prot: 4, carb: 42, fat: 0 },
-            { name: 'Arepa de maíz mediana (1 und)', cal: 170, prot: 4, carb: 34, fat: 2 },
-            { name: 'Aguacate (1/2 unidad / 75g)', cal: 120, prot: 2, carb: 6, fat: 11 },
-            { name: 'Avena en hojuelas (50g)', cal: 190, prot: 7, carb: 33, fat: 3 },
-            { name: 'Carne de res magra (150g)', cal: 280, prot: 39, carb: 0, fat: 13 },
-            { name: 'Pescado / Salmón a la plancha (150g)', cal: 270, prot: 34, carb: 0, fat: 14 },
-            { name: 'Atún en agua (1 lata escurrida)', cal: 130, prot: 29, carb: 0, fat: 1 },
-            { name: 'Ensalada mixta con vegetales (1 plato)', cal: 65, prot: 2, carb: 12, fat: 1 },
-            { name: 'Pan integral (1 tajada)', cal: 80, prot: 4, carb: 14, fat: 1 },
-            { name: 'Banano mediano (1 und)', cal: 105, prot: 1, carb: 27, fat: 0 },
-            { name: 'Manzana mediana (1 und)', cal: 95, prot: 0, carb: 25, fat: 0 },
-            { name: 'Café negro sin azúcar (1 taza)', cal: 5, prot: 0, carb: 0, fat: 0 },
-            { name: 'Yogur griego natural (150g)', cal: 100, prot: 15, carb: 6, fat: 2 },
-            { name: 'Queso campesino / fresco (40g)', cal: 105, prot: 7, carb: 1, fat: 8 },
-            { name: 'Frijoles o lentejas cocidas (1 taza)', cal: 230, prot: 15, carb: 40, fat: 1 },
-            { name: 'Almendras / Frutos secos (30g)', cal: 175, prot: 6, carb: 6, fat: 15 },
-            { name: 'Batido de proteína Whey (1 scoop)', cal: 120, prot: 24, carb: 3, fat: 1 }
+            // 1. Carnes y Proteínas
+            { category: 'Carnes y Proteínas', name: 'Pechuga de pollo a la plancha (150g)', cal: 248, prot: 46, carb: 0, fat: 5 },
+            { category: 'Carnes y Proteínas', name: 'Muslo / contramuslo de pollo asado (1 und)', cal: 260, prot: 28, carb: 0, fat: 16 },
+            { category: 'Carnes y Proteínas', name: 'Pollo sudado / guisado (1 presa)', cal: 275, prot: 29, carb: 5, fat: 15 },
+            { category: 'Carnes y Proteínas', name: 'Carne de res asada / magra (150g)', cal: 280, prot: 39, carb: 0, fat: 13 },
+            { category: 'Carnes y Proteínas', name: 'Carne molida guisada (150g)', cal: 310, prot: 32, carb: 4, fat: 18 },
+            { category: 'Carnes y Proteínas', name: 'Sobrebarriga / carne desmechada (150g)', cal: 320, prot: 34, carb: 2, fat: 19 },
+            { category: 'Carnes y Proteínas', name: 'Lomo de cerdo a la plancha (150g)', cal: 265, prot: 38, carb: 0, fat: 12 },
+            { category: 'Carnes y Proteínas', name: 'Chuleta de cerdo asada (150g)', cal: 310, prot: 34, carb: 0, fat: 19 },
+            { category: 'Carnes y Proteínas', name: 'Chicharrón (1 porción / 80g)', cal: 430, prot: 24, carb: 0, fat: 37 },
+            { category: 'Carnes y Proteínas', name: 'Salmón a la plancha (150g)', cal: 285, prot: 34, carb: 0, fat: 16 },
+            { category: 'Carnes y Proteínas', name: 'Tilapia / Mojarra / Bagre a la plancha (150g)', cal: 195, prot: 38, carb: 0, fat: 4 },
+            { category: 'Carnes y Proteínas', name: 'Atún en agua (1 lata escurrida)', cal: 130, prot: 29, carb: 0, fat: 1 },
+            { category: 'Carnes y Proteínas', name: 'Atún en aceite (1 lata escurrida)', cal: 195, prot: 27, carb: 0, fat: 9 },
+            { category: 'Carnes y Proteínas', name: 'Huevo cocido / tibio (1 und)', cal: 78, prot: 6, carb: 1, fat: 5 },
+            { category: 'Carnes y Proteínas', name: 'Huevo frito (1 und)', cal: 110, prot: 6, carb: 1, fat: 9 },
+            { category: 'Carnes y Proteínas', name: 'Huevos pericos con tomate y cebolla (2 und)', cal: 190, prot: 13, carb: 4, fat: 13 },
+            { category: 'Carnes y Proteínas', name: 'Jamón de pavo / pollo (2 tajadas)', cal: 65, prot: 10, carb: 2, fat: 2 },
+            { category: 'Carnes y Proteínas', name: 'Salchicha / Chorizo (1 und)', cal: 210, prot: 10, carb: 2, fat: 18 },
+            { category: 'Carnes y Proteínas', name: 'Batido de proteína Whey (1 scoop)', cal: 120, prot: 24, carb: 3, fat: 1 },
+
+            // 2. Harinas y Panadería
+            { category: 'Harinas y Panadería', name: 'Arepa de maíz mediana sin queso (1 und)', cal: 170, prot: 4, carb: 34, fat: 2 },
+            { category: 'Harinas y Panadería', name: 'Arepa con queso (1 und)', cal: 265, prot: 9, carb: 35, fat: 10 },
+            { category: 'Harinas y Panadería', name: 'Arepa de chocolo con queso (1 und)', cal: 310, prot: 8, carb: 42, fat: 12 },
+            { category: 'Harinas y Panadería', name: 'Pan integral / tajado (1 tajada)', cal: 80, prot: 4, carb: 14, fat: 1 },
+            { category: 'Harinas y Panadería', name: 'Pan blanco / rollo / francés (1 und)', cal: 160, prot: 5, carb: 31, fat: 2 },
+            { category: 'Harinas y Panadería', name: 'Pan blandito / aliñado / hojaldrado (1 und)', cal: 230, prot: 5, carb: 32, fat: 9 },
+            { category: 'Harinas y Panadería', name: 'Buñuelo mediano (1 und)', cal: 220, prot: 5, carb: 24, fat: 12 },
+            { category: 'Harinas y Panadería', name: 'Pandebono / Almojábana (1 und)', cal: 195, prot: 6, carb: 22, fat: 9 },
+            { category: 'Harinas y Panadería', name: 'Pan de yuca (1 und)', cal: 175, prot: 5, carb: 20, fat: 8 },
+            { category: 'Harinas y Panadería', name: 'Croissant / Pan dulce (1 und)', cal: 270, prot: 5, carb: 31, fat: 14 },
+            { category: 'Harinas y Panadería', name: 'Pastel de pollo / hojaldre (1 und)', cal: 350, prot: 11, carb: 32, fat: 20 },
+            { category: 'Harinas y Panadería', name: 'Pasta / Espagueti cocido (1 taza / 150g)', cal: 220, prot: 8, carb: 43, fat: 1 },
+            { category: 'Harinas y Panadería', name: 'Tortilla de harina mediana (1 und)', cal: 140, prot: 4, carb: 24, fat: 3 },
+            { category: 'Harinas y Panadería', name: 'Galletas saladas Saltín / Ducales (3 und)', cal: 105, prot: 2, carb: 17, fat: 3 },
+            { category: 'Harinas y Panadería', name: 'Tostadas / Calados (2 und)', cal: 115, prot: 3, carb: 21, fat: 2 },
+
+            // 3. Tubérculos y Raíces
+            { category: 'Tubérculos y Raíces', name: 'Papa salada / cocida (2 und medianas)', cal: 165, prot: 4, carb: 37, fat: 0 },
+            { category: 'Tubérculos y Raíces', name: 'Papa criolla cocida / al vapor (4 und)', cal: 140, prot: 3, carb: 31, fat: 0 },
+            { category: 'Tubérculos y Raíces', name: 'Puré de papa (1 taza)', cal: 210, prot: 4, carb: 34, fat: 7 },
+            { category: 'Tubérculos y Raíces', name: 'Yuca cocida / al vapor (1 trozo / 120g)', cal: 190, prot: 2, carb: 45, fat: 0 },
+            { category: 'Tubérculos y Raíces', name: 'Plátano maduro asado / horno (1/2 und)', cal: 130, prot: 1, carb: 33, fat: 0 },
+            { category: 'Tubérculos y Raíces', name: 'Plátano verde cocido (1/2 und)', cal: 115, prot: 1, carb: 29, fat: 0 },
+            { category: 'Tubérculos y Raíces', name: 'Arracacha / Ñame cocido (120g)', cal: 135, prot: 2, carb: 32, fat: 0 },
+            { category: 'Tubérculos y Raíces', name: 'Batata / Camote asado (150g)', cal: 135, prot: 2, carb: 31, fat: 0 },
+
+            // 4. Granos y Cereales
+            { category: 'Granos y Cereales', name: 'Arroz blanco cocido (1 taza / 150g)', cal: 195, prot: 4, carb: 42, fat: 0 },
+            { category: 'Granos y Cereales', name: 'Arroz integral cocido (1 taza / 150g)', cal: 175, prot: 4, carb: 36, fat: 1 },
+            { category: 'Granos y Cereales', name: 'Frijoles cocidos / guisados (1 taza)', cal: 235, prot: 15, carb: 41, fat: 1 },
+            { category: 'Granos y Cereales', name: 'Lentejas cocidas (1 taza)', cal: 230, prot: 18, carb: 40, fat: 1 },
+            { category: 'Granos y Cereales', name: 'Garbanzos cocidos (1 taza)', cal: 265, prot: 14, carb: 45, fat: 4 },
+            { category: 'Granos y Cereales', name: 'Arveja verde guisada (1 taza)', cal: 160, prot: 9, carb: 28, fat: 1 },
+            { category: 'Granos y Cereales', name: 'Avena en hojuelas (50g)', cal: 190, prot: 7, carb: 33, fat: 3 },
+            { category: 'Granos y Cereales', name: 'Granola (45g / 3 cdas)', cal: 210, prot: 5, carb: 29, fat: 9 },
+            { category: 'Granos y Cereales', name: 'Quinua cocida (1 taza)', cal: 220, prot: 8, carb: 39, fat: 4 },
+            { category: 'Granos y Cereales', name: 'Mazorca / Maíz tierno desgranado (1 taza)', cal: 140, prot: 5, carb: 31, fat: 2 },
+
+            // 5. Ensaladas y Verduras
+            { category: 'Ensaladas y Verduras', name: 'Ensalada fresca (lechuga, tomate, pepino, cebolla)', cal: 55, prot: 2, carb: 11, fat: 0 },
+            { category: 'Ensaladas y Verduras', name: 'Ensalada mixta con aceite de oliva (1 plato)', cal: 135, prot: 2, carb: 11, fat: 9 },
+            { category: 'Ensaladas y Verduras', name: 'Ensalada César con pollo (1 plato)', cal: 390, prot: 30, carb: 14, fat: 24 },
+            { category: 'Ensaladas y Verduras', name: 'Ensalada dulce (repollo, zanahoria, crema/piña)', cal: 180, prot: 2, carb: 22, fat: 9 },
+            { category: 'Ensaladas y Verduras', name: 'Aguacate (1/2 unidad / 75g)', cal: 120, prot: 2, carb: 6, fat: 11 },
+            { category: 'Ensaladas y Verduras', name: 'Verduras salteadas / al vapor (brócoli, zanahoria, habichuela)', cal: 85, prot: 4, carb: 13, fat: 2 },
+            { category: 'Ensaladas y Verduras', name: 'Crema / Sopa de verduras (1 plato)', cal: 130, prot: 4, carb: 20, fat: 4 },
+
+            // 6. Frutas
+            { category: 'Frutas', name: 'Banano mediano (1 und)', cal: 105, prot: 1, carb: 27, fat: 0 },
+            { category: 'Frutas', name: 'Manzana mediana (1 und)', cal: 95, prot: 0, carb: 25, fat: 0 },
+            { category: 'Frutas', name: 'Mango mediano (1 und)', cal: 135, prot: 1, carb: 35, fat: 1 },
+            { category: 'Frutas', name: 'Papaya / Melón / Sandía picada (1 taza)', cal: 60, prot: 1, carb: 15, fat: 0 },
+            { category: 'Frutas', name: 'Piña picada (1 taza)', cal: 82, prot: 1, carb: 22, fat: 0 },
+            { category: 'Frutas', name: 'Fresas / Moras (1 taza)', cal: 55, prot: 1, carb: 13, fat: 0 },
+            { category: 'Frutas', name: 'Naranja / Mandarina (1 und)', cal: 60, prot: 1, carb: 15, fat: 0 },
+            { category: 'Frutas', name: 'Pera / Durazno (1 und)', cal: 85, prot: 1, carb: 22, fat: 0 },
+            { category: 'Frutas', name: 'Uvas (1 taza)', cal: 104, prot: 1, carb: 27, fat: 0 },
+            { category: 'Frutas', name: 'Ensalada de frutas sin crema/helado (1 vaso)', cal: 155, prot: 2, carb: 38, fat: 1 },
+
+            // 7. Lácteos y Quesos
+            { category: 'Lácteos y Quesos', name: 'Queso campesino / cuajada (40g)', cal: 105, prot: 7, carb: 1, fat: 8 },
+            { category: 'Lácteos y Quesos', name: 'Queso doble crema / mozzarella (40g)', cal: 120, prot: 9, carb: 1, fat: 9 },
+            { category: 'Lácteos y Quesos', name: 'Yogur griego natural sin azúcar (150g)', cal: 100, prot: 15, carb: 6, fat: 2 },
+            { category: 'Lácteos y Quesos', name: 'Yogur comercial / Kumis con dulce (1 vaso 200ml)', cal: 165, prot: 6, carb: 26, fat: 4 },
+            { category: 'Lácteos y Quesos', name: 'Leche entera (1 vaso 240ml)', cal: 150, prot: 8, carb: 12, fat: 8 },
+            { category: 'Lácteos y Quesos', name: 'Leche descremada / deslactosada light (240ml)', cal: 90, prot: 8, carb: 12, fat: 1 },
+
+            // 8. Frituras y Paquetes
+            { category: 'Frituras y Paquetes', name: 'Papas de paquete (Margarita / Lays 35g)', cal: 190, prot: 2, carb: 18, fat: 12 },
+            { category: 'Frituras y Paquetes', name: 'Chitos / Cheese Tris / Cheetos (40g)', cal: 215, prot: 3, carb: 23, fat: 12 },
+            { category: 'Frituras y Paquetes', name: 'Doritos / Nachos de paquete (45g)', cal: 230, prot: 3, carb: 27, fat: 12 },
+            { category: 'Frituras y Paquetes', name: 'Detodito / Paquete mixto (45g)', cal: 240, prot: 3, carb: 24, fat: 15 },
+            { category: 'Frituras y Paquetes', name: 'Platanitos / Tajaditas de paquete (40g)', cal: 210, prot: 1, carb: 25, fat: 12 },
+            { category: 'Frituras y Paquetes', name: 'Papas a la francesa (porción mediana)', cal: 340, prot: 4, carb: 44, fat: 16 },
+            { category: 'Frituras y Paquetes', name: 'Yuca frita (4 palitos)', cal: 290, prot: 2, carb: 44, fat: 12 },
+            { category: 'Frituras y Paquetes', name: 'Patacón frito (1 und mediana)', cal: 185, prot: 2, carb: 28, fat: 8 },
+            { category: 'Frituras y Paquetes', name: 'Empanada frita (carne/pollo, 1 und)', cal: 230, prot: 6, carb: 24, fat: 12 },
+            { category: 'Frituras y Paquetes', name: 'Papa rellena (1 und)', cal: 360, prot: 11, carb: 42, fat: 16 },
+            { category: 'Frituras y Paquetes', name: 'Crispetas / Palomitas con mantequilla (1 taza)', cal: 130, prot: 2, carb: 15, fat: 7 },
+            { category: 'Frituras y Paquetes', name: 'Maní salado / japonés (40g)', cal: 230, prot: 9, carb: 11, fat: 18 },
+
+            // 9. Dulces y Galguerías
+            { category: 'Dulces y Galguerías', name: 'Chocolatina Jet pequeña (12g)', cal: 65, prot: 1, carb: 7, fat: 4 },
+            { category: 'Dulces y Galguerías', name: 'Chocolatina grande / Jumbo / Snickers (50g)', cal: 260, prot: 4, carb: 30, fat: 14 },
+            { category: 'Dulces y Galguerías', name: 'Arequipe / Dulce de leche (2 cdas)', cal: 110, prot: 2, carb: 20, fat: 3 },
+            { category: 'Dulces y Galguerías', name: 'Leche condensada (2 cdas)', cal: 125, prot: 3, carb: 22, fat: 3 },
+            { category: 'Dulces y Galguerías', name: 'Chocoramo / Ponqué cubierto (1 und)', cal: 290, prot: 3, carb: 38, fat: 14 },
+            { category: 'Dulces y Galguerías', name: 'Gansito / Gala / Ponqué individual (1 und)', cal: 210, prot: 3, carb: 30, fat: 9 },
+            { category: 'Dulces y Galguerías', name: 'Galletas rellenas (Oreo / Festival, 4 und)', cal: 200, prot: 2, carb: 29, fat: 9 },
+            { category: 'Dulces y Galguerías', name: 'Wafer / Barquillo (1 paquete individual)', cal: 160, prot: 2, carb: 22, fat: 7 },
+            { category: 'Dulces y Galguerías', name: 'Helado en cono / paleta cremosa (1 und)', cal: 240, prot: 4, carb: 30, fat: 12 },
+            { category: 'Dulces y Galguerías', name: 'Gomitas / Dulces (1 paquete pequeño 50g)', cal: 170, prot: 2, carb: 40, fat: 0 },
+            { category: 'Dulces y Galguerías', name: 'Brownie / Porción de torta (1 porción)', cal: 340, prot: 4, carb: 44, fat: 17 },
+            { category: 'Dulces y Galguerías', name: 'Bocadillo veleño (1 trozo / 30g)', cal: 95, prot: 0, carb: 24, fat: 0 },
+            { category: 'Dulces y Galguerías', name: 'Oblea con arequipe y queso (1 und)', cal: 290, prot: 5, carb: 46, fat: 10 },
+
+            // 10. Comida Rápida y Platos
+            { category: 'Comida Rápida y Platos', name: 'Almuerzo ejecutivo / corrientazo promedio', cal: 750, prot: 38, carb: 90, fat: 26 },
+            { category: 'Comida Rápida y Platos', name: 'Ajiaco santafereño completo (1 plato)', cal: 520, prot: 32, carb: 58, fat: 18 },
+            { category: 'Comida Rápida y Platos', name: 'Sancocho de gallina / carne (1 plato)', cal: 480, prot: 30, carb: 56, fat: 15 },
+            { category: 'Comida Rápida y Platos', name: 'Caldo de costilla (1 plato)', cal: 260, prot: 18, carb: 22, fat: 11 },
+            { category: 'Comida Rápida y Platos', name: 'Changua con huevo y pan (1 plato)', cal: 310, prot: 16, carb: 32, fat: 13 },
+            { category: 'Comida Rápida y Platos', name: 'Porción de pizza (1 triángulo grande)', cal: 310, prot: 13, carb: 36, fat: 13 },
+            { category: 'Comida Rápida y Platos', name: 'Hamburguesa clásica (1 und)', cal: 580, prot: 28, carb: 46, fat: 31 },
+            { category: 'Comida Rápida y Platos', name: 'Perro caliente con salsas y ripio (1 und)', cal: 460, prot: 16, carb: 44, fat: 24 },
+            { category: 'Comida Rápida y Platos', name: 'Salchipapa personal (1 porción)', cal: 650, prot: 20, carb: 62, fat: 36 },
+            { category: 'Comida Rápida y Platos', name: 'Arepa rellena (carne/pollo/queso)', cal: 490, prot: 25, carb: 45, fat: 23 },
+            { category: 'Comida Rápida y Platos', name: 'Sándwich de jamón y queso (1 und)', cal: 310, prot: 16, carb: 32, fat: 13 },
+
+            // 11. Bebidas
+            { category: 'Bebidas', name: 'Café negro / Tinto sin azúcar (1 taza)', cal: 5, prot: 0, carb: 0, fat: 0 },
+            { category: 'Bebidas', name: 'Café con leche / Capuchino (1 taza)', cal: 110, prot: 5, carb: 12, fat: 4 },
+            { category: 'Bebidas', name: 'Chocolate en leche (1 taza)', cal: 210, prot: 7, carb: 28, fat: 8 },
+            { category: 'Bebidas', name: 'Agua de panela (1 taza)', cal: 110, prot: 0, carb: 28, fat: 0 },
+            { category: 'Bebidas', name: 'Gaseosa normal (1 vaso / lata 350ml)', cal: 145, prot: 0, carb: 38, fat: 0 },
+            { category: 'Bebidas', name: 'Gaseosa Zero / Sin azúcar (1 lata)', cal: 0, prot: 0, carb: 0, fat: 0 },
+            { category: 'Bebidas', name: 'Jugo de caja / Pony Malta (330ml)', cal: 150, prot: 1, carb: 36, fat: 0 },
+            { category: 'Bebidas', name: 'Jugo natural en agua sin azúcar (1 vaso)', cal: 75, prot: 1, carb: 18, fat: 0 },
+            { category: 'Bebidas', name: 'Jugo natural en leche con azúcar (1 vaso)', cal: 190, prot: 6, carb: 31, fat: 5 },
+            { category: 'Bebidas', name: 'Cerveza (1 botella / lata 330ml)', cal: 145, prot: 1, carb: 12, fat: 0 }
         ];
         let selectedQuickFoodBase = null;
+        let forceWeightVisible = false;
+        let forceMeasVisible = false;
 
         let currentDailyDate = getTodayStr();
         let tempMeals = [];
@@ -1106,7 +1304,7 @@
         let measurementsChart = null;
 
         // ==========================================
-        // 2. UTILIDADES GENERALES
+        // 2. UTILIDADES GENERALES Y CONTROL PERIÓDICO
         // ==========================================
         function getTodayStr() {
             const d = new Date();
@@ -1116,6 +1314,74 @@
             return `${year}-${month}-${day}`;
         }
         window.getTodayStr = getTodayStr;
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return new Date();
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function daysBetweenDates(startStr, endStr) {
+            const msPerDay = 24 * 60 * 60 * 1000;
+            return Math.round((parseLocalDate(endStr) - parseLocalDate(startStr)) / msPerDay);
+        }
+
+        function addDaysToDate(dateStr, days) {
+            const d = parseLocalDate(dateStr);
+            d.setDate(d.getDate() + days);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCheckinInterval() {
+            return parseInt(userProfile.checkinIntervalDays) || 8;
+        }
+
+        function getWeightCheckinStatus(targetDateStr) {
+            const interval = getCheckinInterval();
+            const hasWeightOnDate = dailyLogsMap[targetDateStr]?.weight != null;
+            const prevWeightDates = Object.values(dailyLogsMap)
+                .filter(l => l.weight != null && l.date < targetDateStr)
+                .map(l => l.date)
+                .sort();
+
+            if (hasWeightOnDate) {
+                return { due: true, hasValue: true, lastDate: targetDateStr, daysRemaining: 0, nextDate: targetDateStr };
+            }
+            if (prevWeightDates.length === 0) {
+                return { due: true, hasValue: false, isFirst: true, lastDate: null, daysRemaining: 0, nextDate: targetDateStr };
+            }
+            const lastDate = prevWeightDates[prevWeightDates.length - 1];
+            const elapsed = daysBetweenDates(lastDate, targetDateStr);
+            const nextDate = addDaysToDate(lastDate, interval);
+            const daysRemaining = Math.max(0, interval - elapsed);
+            return {
+                due: elapsed >= interval,
+                hasValue: false,
+                isFirst: false,
+                lastDate,
+                daysRemaining,
+                nextDate
+            };
+        }
+
+        function getMeasurementCheckinStatus(targetDateStr = getTodayStr()) {
+            const interval = getCheckinInterval();
+            const dates = Object.keys(measurementsMap).sort();
+            if (dates.length === 0) {
+                return { due: true, isFirst: true, lastDate: null, daysRemaining: 0, nextDate: targetDateStr };
+            }
+            const lastDate = dates[dates.length - 1];
+            const elapsed = daysBetweenDates(lastDate, targetDateStr);
+            const nextDate = addDaysToDate(lastDate, interval);
+            const daysRemaining = Math.max(0, interval - elapsed);
+            return {
+                due: elapsed >= interval,
+                isFirst: false,
+                lastDate,
+                daysRemaining,
+                nextDate
+            };
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -1323,6 +1589,7 @@
                 }
                 populateProfileForm();
                 renderAll();
+                renderMeasurementsView();
                 hideLoading();
             }, (error) => {
                 console.error('Error sincronizando perfil:', error);
@@ -1352,6 +1619,7 @@
                 });
                 measurementsMap = map;
                 renderMeasurementsView();
+                renderDashboardKPIs();
             }, (error) => {
                 console.error('Error sincronizando medidas:', error);
             }));
@@ -1390,7 +1658,8 @@
             });
 
             if (tabName === 'dashboard') updateDashboardCharts();
-            if (tabName === 'measurements') renderMeasurementsChart();
+            if (tabName === 'daily') updateWeightCardVisibility(currentDailyDate);
+            if (tabName === 'measurements') renderMeasurementsView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
@@ -1462,6 +1731,7 @@
             document.getElementById('prof-goal-weight').value = userProfile.goalWeight || '';
             document.getElementById('prof-goal-date').value = userProfile.goalDate || '';
             document.getElementById('prof-activity').value = userProfile.activity || 1.375;
+            document.getElementById('prof-checkin-days').value = String(userProfile.checkinIntervalDays || 8);
 
             document.getElementById('goal-cal').value = userProfile.goals.calories || 1800;
             document.getElementById('goal-prot').value = userProfile.goals.protein || 140;
@@ -1526,11 +1796,13 @@
                     water: parseInt(document.getElementById('goal-water').value) || 2500,
                     steps: parseInt(document.getElementById('goal-steps').value) || 8000,
                 },
-                theme: userProfile.theme || 'light'
+                theme: userProfile.theme || 'light',
+                checkinIntervalDays: parseInt(document.getElementById('prof-checkin-days').value) || 8
             };
 
             userProfile = updated;
             renderAll();
+            renderMeasurementsView();
 
             if (currentUser && db) {
                 try {
@@ -1549,8 +1821,39 @@
         // ==========================================
         // 6. REGISTRO DIARIO DETALLADO
         // ==========================================
+        function updateWeightCardVisibility(dateStr) {
+            const status = getWeightCheckinStatus(dateStr);
+            const fieldsEl = document.getElementById('daily-weight-fields');
+            const lockedEl = document.getElementById('daily-weight-locked');
+            const badgeEl = document.getElementById('daily-weight-badge');
+            if (!fieldsEl || !lockedEl) return;
+
+            if (status.due || forceWeightVisible) {
+                fieldsEl.classList.remove('hidden');
+                lockedEl.classList.add('hidden');
+                if (badgeEl) {
+                    if (status.due && !status.hasValue) badgeEl.classList.remove('hidden');
+                    else badgeEl.classList.add('hidden');
+                }
+            } else {
+                fieldsEl.classList.add('hidden');
+                lockedEl.classList.remove('hidden');
+                if (badgeEl) badgeEl.classList.add('hidden');
+                document.getElementById('daily-weight-locked-title').textContent =
+                    `Próximo pesaje en ${status.daysRemaining} día${status.daysRemaining === 1 ? '' : 's'}`;
+                document.getElementById('daily-weight-locked-sub').textContent =
+                    `Último peso: ${status.lastDate} · Te toca nuevamente el ${status.nextDate} (cada ${getCheckinInterval()} días).`;
+            }
+        }
+
+        window.forceShowWeightCard = function() {
+            forceWeightVisible = true;
+            updateWeightCardVisibility(currentDailyDate);
+        };
+
         window.loadDailyForm = function(dateStr, updatePicker = true) {
             currentDailyDate = dateStr || getTodayStr();
+            forceWeightVisible = false;
             if (updatePicker) {
                 document.getElementById('daily-date-picker').value = currentDailyDate;
             }
@@ -1570,6 +1873,7 @@
             tempExercises = Array.isArray(log.exercises) ? JSON.parse(JSON.stringify(log.exercises)) : [];
             tempMood = log.mood || 'Bien';
 
+            updateWeightCardVisibility(currentDailyDate);
             updateWaterUI();
             renderMealsList();
             renderExercisesList();
@@ -1613,6 +1917,59 @@
             });
         };
 
+        // Listas desplegables dependientes (Categoría -> Alimento)
+        function populateQuickFoods() {
+            const catSel = document.getElementById('quick-food-category');
+            if (!catSel) return;
+            const categories = [...new Set(COMMON_FOODS.map(f => f.category))];
+            catSel.innerHTML = `<option value="">-- Elige una categoría --</option>` +
+                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            onFoodCategoryChange();
+        }
+
+        window.onFoodCategoryChange = function() {
+            const catSel = document.getElementById('quick-food-category');
+            const foodSel = document.getElementById('quick-food-select');
+            if (!catSel || !foodSel) return;
+            const selectedCat = catSel.value;
+            selectedQuickFoodBase = null;
+
+            if (!selectedCat) {
+                foodSel.disabled = true;
+                foodSel.innerHTML = `<option value="">-- Primero selecciona una categoría --</option>`;
+                return;
+            }
+
+            const filtered = COMMON_FOODS
+                .map((f, idx) => ({ ...f, idx }))
+                .filter(f => f.category === selectedCat);
+
+            foodSel.disabled = false;
+            foodSel.innerHTML = `<option value="">-- Elige un alimento (${filtered.length} opciones) --</option>` +
+                filtered.map(item => `<option value="${item.idx}">${item.name} — ${item.cal} kcal</option>`).join('');
+        };
+
+        window.applyQuickFood = function() {
+            const idx = document.getElementById('quick-food-select').value;
+            if (idx === '') {
+                selectedQuickFoodBase = null;
+                return;
+            }
+            selectedQuickFoodBase = COMMON_FOODS[parseInt(idx)];
+            scaleQuickFood();
+        };
+
+        window.scaleQuickFood = function() {
+            if (!selectedQuickFoodBase) return;
+            const qty = parseFloat(document.getElementById('meal-qty').value) || 1;
+            const labelQty = qty !== 1 ? ` (x${qty})` : '';
+            document.getElementById('meal-name').value = `${selectedQuickFoodBase.name}${labelQty}`;
+            document.getElementById('meal-cal').value = Math.round(selectedQuickFoodBase.cal * qty);
+            document.getElementById('meal-prot').value = Math.round(selectedQuickFoodBase.prot * qty);
+            document.getElementById('meal-carb').value = Math.round(selectedQuickFoodBase.carb * qty);
+            document.getElementById('meal-fat').value = Math.round(selectedQuickFoodBase.fat * qty);
+        };
+
         window.addMealItem = function() {
             const type = document.getElementById('meal-type').value;
             const name = document.getElementById('meal-name').value.trim();
@@ -1637,34 +1994,6 @@
             selectedQuickFoodBase = null;
 
             renderMealsList();
-        };
-
-        function populateQuickFoods() {
-            const sel = document.getElementById('quick-food-select');
-            if (!sel) return;
-            sel.innerHTML = `<option value="">-- Selecciona un alimento común para autocompletar --</option>` +
-                COMMON_FOODS.map((f, idx) => `<option value="${idx}">${f.name} (${f.cal} kcal)</option>`).join('');
-        }
-
-        window.applyQuickFood = function() {
-            const idx = document.getElementById('quick-food-select').value;
-            if (idx === '') {
-                selectedQuickFoodBase = null;
-                return;
-            }
-            selectedQuickFoodBase = COMMON_FOODS[parseInt(idx)];
-            scaleQuickFood();
-        };
-
-        window.scaleQuickFood = function() {
-            if (!selectedQuickFoodBase) return;
-            const qty = parseFloat(document.getElementById('meal-qty').value) || 1;
-            const labelQty = qty !== 1 ? ` (x${qty})` : '';
-            document.getElementById('meal-name').value = `${selectedQuickFoodBase.name}${labelQty}`;
-            document.getElementById('meal-cal').value = Math.round(selectedQuickFoodBase.cal * qty);
-            document.getElementById('meal-prot').value = Math.round(selectedQuickFoodBase.prot * qty);
-            document.getElementById('meal-carb').value = Math.round(selectedQuickFoodBase.carb * qty);
-            document.getElementById('meal-fat').value = Math.round(selectedQuickFoodBase.fat * qty);
         };
 
         window.removeMealItem = function(id) {
@@ -1840,7 +2169,9 @@
             };
 
             measurementsMap[date] = data;
+            forceMeasVisible = false;
             renderMeasurementsView();
+            renderDashboardKPIs();
 
             if (currentUser && db) {
                 try {
@@ -1860,6 +2191,7 @@
             showConfirmModal('Eliminar medición', `¿Deseas eliminar las medidas del ${date}?`, async () => {
                 delete measurementsMap[date];
                 renderMeasurementsView();
+                renderDashboardKPIs();
                 if (currentUser && db) {
                     try {
                         await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'measurements', date));
@@ -1869,8 +2201,38 @@
             });
         };
 
+        window.forceShowMeasForm = function() {
+            forceMeasVisible = true;
+            renderMeasurementsView();
+        };
+
         function renderMeasurementsView() {
             const sorted = Object.values(measurementsMap).sort((a, b) => a.date.localeCompare(b.date));
+
+            // Control de visibilidad del formulario según frecuencia
+            const measStatus = getMeasurementCheckinStatus(getTodayStr());
+            const formFields = document.getElementById('meas-form-fields');
+            const lockedCard = document.getElementById('meas-locked-card');
+            const dueBadge = document.getElementById('meas-due-badge');
+            if (formFields && lockedCard) {
+                if (measStatus.due || forceMeasVisible) {
+                    formFields.classList.remove('hidden');
+                    lockedCard.classList.add('hidden');
+                    if (dueBadge) {
+                        if (measStatus.due) dueBadge.classList.remove('hidden');
+                        else dueBadge.classList.add('hidden');
+                    }
+                } else {
+                    formFields.classList.add('hidden');
+                    lockedCard.classList.remove('hidden');
+                    if (dueBadge) dueBadge.classList.add('hidden');
+                    document.getElementById('meas-locked-title').textContent =
+                        `Faltan ${measStatus.daysRemaining} día${measStatus.daysRemaining === 1 ? '' : 's'} para tu próxima medición`;
+                    document.getElementById('meas-locked-sub').textContent =
+                        `Último registro: ${measStatus.lastDate} · Te toca nuevamente el ${measStatus.nextDate} (cada ${getCheckinInterval()} días).`;
+                }
+            }
+
             const fields = [
                 { key: 'waist', label: 'Cintura' },
                 { key: 'hip', label: 'Cadera' },
@@ -1920,6 +2282,7 @@
                 `).join('');
             }
             renderMeasurementsChart();
+            lucide.createIcons();
         }
 
         function renderMeasurementsChart() {
@@ -1970,6 +2333,34 @@
             const emptyBanner = document.getElementById('dash-empty-banner');
             if (logs.length === 0) emptyBanner.classList.remove('hidden');
             else emptyBanner.classList.add('hidden');
+
+            // Banner de control periódico (Peso y Medidas)
+            const checkinBanner = document.getElementById('dash-checkin-banner');
+            const weightStatus = getWeightCheckinStatus(getTodayStr());
+            const measStatus = getMeasurementCheckinStatus(getTodayStr());
+            const dueWeight = weightStatus.due && !weightStatus.hasValue;
+            const dueMeas = measStatus.due;
+
+            if (checkinBanner && (dueWeight || dueMeas) && logs.length > 0) {
+                checkinBanner.classList.remove('hidden');
+                const items = [];
+                if (dueWeight) items.push('peso corporal');
+                if (dueMeas) items.push('medidas corporales');
+                document.getElementById('dash-checkin-title').textContent = `¡Hoy toca control de ${items.join(' y ')}!`;
+                document.getElementById('dash-checkin-text').textContent =
+                    `Ya se cumplieron tus ${getCheckinInterval()} días desde el último registro para evaluar tu avance real.`;
+                const actionsEl = document.getElementById('dash-checkin-actions');
+                let btns = '';
+                if (dueWeight) {
+                    btns += `<button onclick="openDailyForToday()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Registrar Peso</button>`;
+                }
+                if (dueMeas) {
+                    btns += `<button onclick="switchTab('measurements')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Registrar Medidas</button>`;
+                }
+                actionsEl.innerHTML = btns;
+            } else if (checkinBanner) {
+                checkinBanner.classList.add('hidden');
+            }
 
             // 1. Peso Actual y Cambio
             const weightLogs = logs.filter(l => l.weight != null);
@@ -2082,7 +2473,7 @@
                         labels: labels.length ? labels : ['Sin datos'],
                         datasets: [
                             {
-                                label: 'Peso Diario (kg)',
+                                label: 'Peso Registrado (kg)',
                                 data: weights.length ? weights : [],
                                 borderColor: '#10b981',
                                 backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -2283,14 +2674,20 @@
         // ==========================================
         // 10. ARRANQUE INICIAL
         // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
+        function startApp() {
             lucide.createIcons();
             populateQuickFoods();
             document.getElementById('daily-date-picker').value = getTodayStr();
             document.getElementById('meas-date').value = getTodayStr();
             switchTab('dashboard');
             initFirebase();
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', startApp);
+        } else {
+            startApp();
+        }
     </script>
 </body>
 </html>
