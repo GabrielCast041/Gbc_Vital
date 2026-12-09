@@ -1095,7 +1095,7 @@
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================================
         // CONFIGURACIÓN DE FIREBASE (Proyecto: GbcVitalTraker)
@@ -1451,13 +1451,15 @@
 
                 app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
-                db = getFirestore(app);
+                // Mejora la estabilidad en PC con internet lento o firewalls
+                db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
                 onAuthStateChanged(auth, (user) => {
                     clearRealtimeListeners();
                     if (user) {
                         currentUser = user;
                         hideAuthModal();
+                        hideLoading();
                         setCloudStatus(true, 'Nube activa', 'Sincronizado');
                         document.getElementById('profile-uid').textContent = user.email || user.uid;
                         if (isPersonalFirebase) {
@@ -2675,11 +2677,13 @@
         // 10. ARRANQUE INICIAL
         // ==========================================
         function startApp() {
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
             populateQuickFoods();
             document.getElementById('daily-date-picker').value = getTodayStr();
             document.getElementById('meas-date').value = getTodayStr();
             switchTab('dashboard');
+            // Seguro anti-bloqueo: si la red tarda, abre la interfaz y sincroniza en segundo plano
+            setTimeout(() => hideLoading(), 4000);
             initFirebase();
         }
 
