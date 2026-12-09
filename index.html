@@ -49,7 +49,6 @@
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Ocultar scrollbar en barras horizontales manteniendo funcionalidad */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -57,7 +56,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* Animaciones suaves */
         .fade-in {
             animation: fadeIn 0.25s ease-out forwards;
         }
@@ -65,7 +63,6 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Estilo de tarjetas ejecutivas */
         .glass-card {
             transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
@@ -85,10 +82,46 @@
         <p id="loading-status" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sincronizando tu espacio en la nube...</p>
     </div>
 
+    <!-- Modal de Autenticación (para GitHub Pages + Firebase) -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl fade-in space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-500/20">
+                    <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Bienvenido a Gbc_VitalTrack</h2>
+                <p id="auth-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Inicia sesión para sincronizar tus datos entre tu celular y computador.</p>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Correo electrónico</label>
+                    <input type="email" id="auth-email" required placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Contraseña</label>
+                    <input type="password" id="auth-password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <p id="auth-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 px-3 py-2 rounded-xl"></p>
+
+                <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md transition">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="text-center pt-1">
+                <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                    ¿Primera vez? Crear mi cuenta personal
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Contenedor de Notificaciones (Toasts) -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <!-- Modal de Confirmación Personalizado (sin alert/confirm) -->
+    <!-- Modal de Confirmación Personalizado -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in">
             <div class="flex items-center gap-3 mb-3">
@@ -143,7 +176,7 @@
         </nav>
 
         <!-- Estado de Sincronización y Tema -->
-        <div class="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                 <div class="flex items-center gap-2">
                     <span id="cloud-dot-desktop" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -338,7 +371,7 @@
 
                 <!-- Gráficas Interactivas -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Gráfica 1: Evolución del Peso (2 columnas) -->
+                    <!-- Gráfica 1: Evolución del Peso -->
                     <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800">
                         <div class="flex items-center justify-between mb-4">
                             <div>
@@ -351,7 +384,7 @@
                         </div>
                     </div>
 
-                    <!-- Gráfica 3: Distribución de Macronutrientes (1 columna) -->
+                    <!-- Gráfica 3: Distribución de Macronutrientes -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 flex flex-col">
                         <div class="flex items-center justify-between mb-4">
                             <div>
@@ -568,9 +601,7 @@
                     </div>
 
                     <!-- Lista de Comidas del Día -->
-                    <div id="daily-meals-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                        <!-- Renderizado dinámico -->
-                    </div>
+                    <div id="daily-meals-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                 </div>
 
                 <!-- 4. Ejercicio y Pasos + 5. Bienestar y Notas -->
@@ -667,7 +698,7 @@
                     </div>
                 </div>
 
-                <!-- Botón Flotante/Fijo Guardar -->
+                <!-- Botón Guardar -->
                 <div class="flex justify-end">
                     <button onclick="saveDailyLog()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
                         <i data-lucide="save" class="w-4 h-4"></i>
@@ -683,10 +714,7 @@
                     <p class="text-sm text-slate-500 dark:text-slate-400">Registra tus perímetros en centímetros para ver cambios reales más allá de la báscula.</p>
                 </div>
 
-                <!-- Comparativa Automática (Primera vs Última) -->
-                <div id="meas-comparison-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    <!-- Renderizado dinámico -->
-                </div>
+                <div id="meas-comparison-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- Formulario de Nueva Medición -->
@@ -825,7 +853,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tu Nombre</label>
-                                <input type="text" id="prof-name" placeholder="Ej. Carlos" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                <input type="text" id="prof-name" placeholder="Ej. Gabriel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sexo Biológico</label>
@@ -937,16 +965,20 @@
                         </div>
 
                         <!-- Tarjeta de Sincronización en la Nube -->
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 space-y-2">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 space-y-3">
                             <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
                                 <i data-lucide="cloud-check" class="w-5 h-5"></i>
                                 <h3 class="text-sm font-bold">Sincronización en la Nube</h3>
                             </div>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Tus datos se guardan automáticamente en la nube de forma privada para tu usuario.</p>
-                            <div class="pt-2">
-                                <span class="text-[10px] font-semibold uppercase text-slate-400 block">ID de Usuario</span>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Tus datos se guardan automáticamente en la nube de forma privada para tu cuenta.</p>
+                            <div>
+                                <span class="text-[10px] font-semibold uppercase text-slate-400 block">Cuenta / ID</span>
                                 <code id="profile-uid" class="text-[11px] font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded block truncate mt-0.5 text-slate-700 dark:text-slate-300">Conectando...</code>
                             </div>
+                            <button id="logout-btn" onclick="handleLogout()" class="hidden w-full py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                                <span>Cerrar Sesión</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -982,17 +1014,40 @@
     <!-- LÓGICA DE LA APLICACIÓN Y FIREBASE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================================
+        // CONFIGURACIÓN DE FIREBASE (Proyecto: GbcVitalTraker)
+        // ==========================================================
+        const MI_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBx6Mrc5BK7RciBVp0Hh7IELfo84oI2_0k",
+            authDomain: "gbcvitaltraker.firebaseapp.com",
+            projectId: "gbcvitaltraker",
+            storageBucket: "gbcvitaltraker.firebasestorage.app",
+            messagingSenderId: "1062384162857",
+            appId: "1:1062384162857:web:88cce3dd3b0cc8f435e438",
+            measurementId: "G-X7BK0C51C1"
+        };
 
         // ==========================================
         // 1. ESTADO GLOBAL DE LA APLICACIÓN
         // ==========================================
         let app, auth, db;
         let currentUser = null;
+        let isPersonalFirebase = false;
+        let authMode = 'login'; // 'login' o 'register'
+        let unsubscribers = [];
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'gbc-vitaltrack-personal';
 
-        // Perfil, registros diarios y medidas en memoria
         let userProfile = {
             name: '',
             sex: 'M',
@@ -1038,14 +1093,13 @@
             { name: 'Batido de proteína Whey (1 scoop)', cal: 120, prot: 24, carb: 3, fat: 1 }
         ];
         let selectedQuickFoodBase = null;
-        // Estado temporal del formulario de Registro Diario
+
         let currentDailyDate = getTodayStr();
         let tempMeals = [];
         let tempExercises = [];
         let tempWater = 0;
         let tempMood = 'Bien';
 
-        // Instancias de Chart.js
         let weightChart = null;
         let caloriesChart = null;
         let macrosChart = null;
@@ -1102,47 +1156,162 @@
             };
         }
 
+        function setCloudStatus(connected, labelDesktop, labelMobile) {
+            const dotD = document.getElementById('cloud-dot-desktop');
+            const dotM = document.getElementById('cloud-dot-mobile');
+            document.getElementById('cloud-status-desktop').textContent = labelDesktop;
+            document.getElementById('cloud-status-mobile').textContent = labelMobile;
+            dotD.className = connected ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse' : 'w-2.5 h-2.5 rounded-full bg-amber-500';
+            dotM.className = connected ? 'w-1.5 h-1.5 rounded-full bg-emerald-500' : 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        }
+
         // ==========================================
         // 3. INICIALIZACIÓN DE FIREBASE Y AUTH
         // ==========================================
         async function initFirebase() {
             try {
-                if (typeof __firebase_config === 'undefined') {
-                    throw new Error('Configuración de Firebase no disponible en este entorno.');
+                let firebaseConfig = null;
+                const hasPersonalConfig = MI_FIREBASE_CONFIG.apiKey && !MI_FIREBASE_CONFIG.apiKey.includes('PEGA_TU_');
+
+                if (hasPersonalConfig) {
+                    firebaseConfig = MI_FIREBASE_CONFIG;
+                    isPersonalFirebase = true;
+                } else if (typeof __firebase_config !== 'undefined') {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                    isPersonalFirebase = false;
+                } else {
+                    throw new Error('Falta configurar MI_FIREBASE_CONFIG.');
                 }
-                const firebaseConfig = JSON.parse(__firebase_config);
+
                 app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Autenticación obligatoria antes de cualquier consulta
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
                 onAuthStateChanged(auth, (user) => {
+                    clearRealtimeListeners();
                     if (user) {
                         currentUser = user;
-                        document.getElementById('profile-uid').textContent = user.uid;
+                        hideAuthModal();
+                        setCloudStatus(true, 'Nube activa', 'Sincronizado');
+                        document.getElementById('profile-uid').textContent = user.email || user.uid;
+                        if (isPersonalFirebase) {
+                            document.getElementById('logout-btn').classList.remove('hidden');
+                        }
                         startRealtimeSync(user.uid);
+                    } else {
+                        currentUser = null;
+                        if (isPersonalFirebase) {
+                            hideLoading();
+                            showAuthModal();
+                        }
                     }
                 });
+
+                if (!isPersonalFirebase) {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                }
             } catch (err) {
-                console.error('Error inicializando Firebase:', err);
-                document.getElementById('cloud-status-desktop').textContent = 'Modo local';
-                document.getElementById('cloud-status-mobile').textContent = 'Sin nube';
-                document.getElementById('cloud-dot-desktop').className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+                console.warn('Iniciando sin nube:', err.message);
+                setCloudStatus(false, 'Sin nube', 'Sin nube');
+                document.getElementById('profile-uid').textContent = 'Pega tu configuración de Firebase en index.html';
                 hideLoading();
                 renderAll();
             }
         }
 
+        function showAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        window.toggleAuthMode = function() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            const btn = document.getElementById('auth-submit-btn');
+            const toggle = document.getElementById('auth-toggle-btn');
+            const sub = document.getElementById('auth-subtitle');
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('hidden');
+
+            if (authMode === 'register') {
+                btn.textContent = 'Crear mi cuenta';
+                toggle.textContent = '¿Ya tienes cuenta? Iniciar sesión';
+                sub.textContent = 'Crea tu usuario privado para guardar y sincronizar tus registros.';
+            } else {
+                btn.textContent = 'Iniciar Sesión';
+                toggle.textContent = '¿Primera vez? Crear mi cuenta personal';
+                sub.textContent = 'Inicia sesión para sincronizar tus datos entre tu celular y computador.';
+            }
+        };
+
+        window.handleAuthSubmit = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const errEl = document.getElementById('auth-error');
+            const btn = document.getElementById('auth-submit-btn');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Conectando...';
+
+            try {
+                if (authMode === 'register') {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    showToast('¡Cuenta creada y sincronizada!');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast('¡Bienvenido de nuevo!');
+                }
+            } catch (err) {
+                console.error(err);
+                let msg = 'Error de autenticación. Verifica tus datos.';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    msg = 'Correo o contraseña incorrectos.';
+                } else if (err.code === 'auth/email-already-in-use') {
+                    msg = 'Ese correo ya está registrado. Cambia a "Iniciar Sesión".';
+                } else if (err.code === 'auth/weak-password') {
+                    msg = 'La contraseña debe tener al menos 6 caracteres.';
+                }
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = authMode === 'register' ? 'Crear mi cuenta' : 'Iniciar Sesión';
+            }
+        };
+
+        window.handleLogout = async function() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                dailyLogsMap = {};
+                measurementsMap = {};
+                showToast('Sesión cerrada.');
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        function clearRealtimeListeners() {
+            unsubscribers.forEach(u => u && u());
+            unsubscribers = [];
+        }
+
         function startRealtimeSync(uid) {
             // 1. Perfil y Metas
             const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'settings', 'profile');
-            onSnapshot(profileRef, (snap) => {
+            unsubscribers.push(onSnapshot(profileRef, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
                     userProfile = {
@@ -1158,11 +1327,11 @@
             }, (error) => {
                 console.error('Error sincronizando perfil:', error);
                 hideLoading();
-            });
+            }));
 
             // 2. Registros Diarios
             const logsCol = collection(db, 'artifacts', appId, 'users', uid, 'dailyLogs');
-            onSnapshot(logsCol, (snapshot) => {
+            unsubscribers.push(onSnapshot(logsCol, (snapshot) => {
                 const map = {};
                 snapshot.forEach(docSnap => {
                     map[docSnap.id] = docSnap.data();
@@ -1172,11 +1341,11 @@
                 renderAll();
             }, (error) => {
                 console.error('Error sincronizando registros:', error);
-            });
+            }));
 
             // 3. Medidas Corporales
             const measCol = collection(db, 'artifacts', appId, 'users', uid, 'measurements');
-            onSnapshot(measCol, (snapshot) => {
+            unsubscribers.push(onSnapshot(measCol, (snapshot) => {
                 const map = {};
                 snapshot.forEach(docSnap => {
                     map[docSnap.id] = docSnap.data();
@@ -1185,7 +1354,7 @@
                 renderMeasurementsView();
             }, (error) => {
                 console.error('Error sincronizando medidas:', error);
-            });
+            }));
         }
 
         function hideLoading() {
@@ -1204,7 +1373,6 @@
             const activeSec = document.getElementById(`view-${tabName}`);
             if (activeSec) activeSec.classList.remove('hidden');
 
-            // Estilos desktop
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.nav === tabName) {
                     btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 transition-all';
@@ -1213,7 +1381,6 @@
                 }
             });
 
-            // Estilos móvil
             document.querySelectorAll('.nav-mobile-btn').forEach(btn => {
                 if (btn.dataset.navMobile === tabName) {
                     btn.className = 'nav-mobile-btn flex flex-col items-center gap-1 p-2 rounded-xl text-[10px] font-bold text-emerald-600 dark:text-emerald-400 transition';
@@ -1262,7 +1429,6 @@
         // ==========================================
         function computeMetabolicMetrics(sex, age, height, weight, activity) {
             if (!age || !height || !weight) return null;
-            // Fórmula Mifflin-St Jeor
             const tmb = sex === 'M'
                 ? (10 * weight) + (6.25 * height) - (5 * age) + 5
                 : (10 * weight) + (6.25 * height) - (5 * age) - 161;
@@ -1271,20 +1437,11 @@
             const heightM = height / 100;
             const bmi = weight / (heightM * heightM);
 
-            // Macros recomendados (30% P, 40% C, 30% G)
             const protein = Math.round((recCal * 0.30) / 4);
             const carbs = Math.round((recCal * 0.40) / 4);
             const fat = Math.round((recCal * 0.30) / 9);
 
-            return {
-                tmb: Math.round(tmb),
-                tdee: Math.round(tdee),
-                recCal,
-                bmi: bmi.toFixed(1),
-                protein,
-                carbs,
-                fat
-            };
+            return { tmb: Math.round(tmb), tdee: Math.round(tdee), recCal, bmi: bmi.toFixed(1), protein, carbs, fat };
         }
 
         function getBmiCategory(bmi) {
@@ -1542,7 +1699,6 @@
                 lucide.createIcons();
             }
 
-            // Actualizar totales y barras
             const g = userProfile.goals;
             document.getElementById('daily-cal-total').textContent = totCal.toLocaleString();
             document.getElementById('daily-cal-goal-label').textContent = ` / ${(g.calories || 1800).toLocaleString()} kcal`;
@@ -1652,7 +1808,7 @@
                     showToast('Error al guardar el registro.', 'error');
                 }
             } else {
-                showToast(`Registro del ${currentDailyDate} guardado localmente.`);
+                showToast(`Registro del ${currentDailyDate} guardado en esta sesión.`);
             }
         };
 
@@ -1724,7 +1880,6 @@
                 { key: 'thigh', label: 'Muslo' }
             ];
 
-            // Comparativa primera vs última
             const compGrid = document.getElementById('meas-comparison-grid');
             compGrid.innerHTML = fields.map(f => {
                 const valid = sorted.filter(m => m[f.key] != null);
@@ -1745,7 +1900,6 @@
                 `;
             }).join('');
 
-            // Tabla
             const tbody = document.getElementById('meas-table-body');
             if (sorted.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Aún no has registrado medidas corporales.</td></tr>`;
@@ -1813,7 +1967,6 @@
             const greetingName = userProfile.name ? `, ${userProfile.name}` : '';
             document.getElementById('dash-greeting').textContent = `Hola${greetingName}`;
 
-            // Mostrar banner vacío si no hay registros
             const emptyBanner = document.getElementById('dash-empty-banner');
             if (logs.length === 0) emptyBanner.classList.remove('hidden');
             else emptyBanner.classList.add('hidden');
@@ -1868,7 +2021,7 @@
             document.getElementById('kpi-today-cal-goal').textContent = `/ ${calGoal.toLocaleString()}`;
             document.getElementById('kpi-today-cal-bar').style.width = `${todayCalPct}%`;
 
-            // 5. Promedio Calórico (últimos 7 días con registros e histórico total)
+            // 5. Promedio Calórico
             const allCalLogs = logs.filter(l => (l.totals?.calories || 0) > 0);
             const last7CalLogs = allCalLogs.slice(-7);
             const avgCal7d = last7CalLogs.length
@@ -1888,7 +2041,7 @@
             document.getElementById('kpi-water-goal').textContent = `/ ${waterGoal.toLocaleString()} ml`;
             document.getElementById('kpi-water-bar').style.width = `${waterPct}%`;
 
-            // 6. Racha de días registrados
+            // 7. Racha
             let streak = 0;
             const d = new Date();
             while (true) {
@@ -1897,7 +2050,6 @@
                     streak++;
                     d.setDate(d.getDate() - 1);
                 } else {
-                    // Si hoy aún no registra, revisar desde ayer
                     if (streak === 0 && key === getTodayStr()) {
                         d.setDate(d.getDate() - 1);
                         continue;
@@ -1915,7 +2067,7 @@
             const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
             const textColor = isDark ? '#94a3b8' : '#64748b';
 
-            // --- GRÁFICA 1: EVOLUCIÓN DEL PESO ---
+            // Gráfica 1: Peso
             const weightLogs = logs.filter(l => l.weight != null);
             const wCtx = document.getElementById('chart-weight');
             if (wCtx) {
@@ -1962,7 +2114,7 @@
                 });
             }
 
-            // --- GRÁFICA 2: BALANCE CALÓRICO (Últimos 14 días) ---
+            // Gráfica 2: Calorías
             const recent14 = logs.slice(-14);
             const allCalLogsForChart = logs.filter(l => (l.totals?.calories || 0) > 0);
             const histAvgCal = allCalLogsForChart.length
@@ -1977,35 +2129,10 @@
                     data: {
                         labels: recent14.length ? recent14.map(l => l.date.slice(5)) : ['Sin datos'],
                         datasets: [
-                            {
-                                label: 'Consumidas (kcal)',
-                                data: recent14.map(l => l.totals?.calories || 0),
-                                backgroundColor: '#f59e0b',
-                                borderRadius: 6
-                            },
-                            {
-                                label: 'Quemadas (kcal)',
-                                data: recent14.map(l => l.caloriesBurned || 0),
-                                backgroundColor: '#f43f5e',
-                                borderRadius: 6
-                            },
-                            {
-                                type: 'line',
-                                label: 'Meta Diaria',
-                                data: recent14.map(() => userProfile.goals.calories || 1800),
-                                borderColor: '#10b981',
-                                borderDash: [5, 5],
-                                borderWidth: 2,
-                                pointRadius: 0
-                            },
-                            {
-                                type: 'line',
-                                label: `Promedio (${histAvgCal} kcal)`,
-                                data: recent14.map(() => histAvgCal),
-                                borderColor: '#6366f1',
-                                borderWidth: 2,
-                                pointRadius: 0
-                            }
+                            { label: 'Consumidas (kcal)', data: recent14.map(l => l.totals?.calories || 0), backgroundColor: '#f59e0b', borderRadius: 6 },
+                            { label: 'Quemadas (kcal)', data: recent14.map(l => l.caloriesBurned || 0), backgroundColor: '#f43f5e', borderRadius: 6 },
+                            { type: 'line', label: 'Meta Diaria', data: recent14.map(() => userProfile.goals.calories || 1800), borderColor: '#10b981', borderDash: [5, 5], borderWidth: 2, pointRadius: 0 },
+                            { type: 'line', label: `Promedio (${histAvgCal} kcal)`, data: recent14.map(() => histAvgCal), borderColor: '#6366f1', borderWidth: 2, pointRadius: 0 }
                         ]
                     },
                     options: {
@@ -2020,7 +2147,7 @@
                 });
             }
 
-            // --- GRÁFICA 3: MACRONUTRIENTES ---
+            // Gráfica 3: Macros
             const mode = document.getElementById('macro-chart-mode')?.value || 'today';
             let p = 0, c = 0, f = 0;
             if (mode === 'today') {
@@ -2136,22 +2263,10 @@
             }
             const headers = ['Fecha', 'Peso (kg)', '% Grasa', '% Musculo', 'Calorias Consumidas', 'Proteinas (g)', 'Carbohidratos (g)', 'Grasas (g)', 'Calorias Quemadas', 'Agua (ml)', 'Pasos', 'Sueno (h)', 'Energia (1-5)', 'Hambre (1-5)', 'Animo', 'Notas'];
             const rows = logs.map(l => [
-                l.date,
-                l.weight ?? '',
-                l.bodyFat ?? '',
-                l.muscleMass ?? '',
-                l.totals?.calories || 0,
-                l.totals?.protein || 0,
-                l.totals?.carbs || 0,
-                l.totals?.fat || 0,
-                l.caloriesBurned || 0,
-                l.water || 0,
-                l.steps || 0,
-                l.sleep ?? '',
-                l.energy ?? '',
-                l.hunger ?? '',
-                l.mood ?? '',
-                `"${(l.notes || '').replace(/"/g, '""')}"`
+                l.date, l.weight ?? '', l.bodyFat ?? '', l.muscleMass ?? '',
+                l.totals?.calories || 0, l.totals?.protein || 0, l.totals?.carbs || 0, l.totals?.fat || 0,
+                l.caloriesBurned || 0, l.water || 0, l.steps || 0, l.sleep ?? '',
+                l.energy ?? '', l.hunger ?? '', l.mood ?? '', `"${(l.notes || '').replace(/"/g, '""')}"`
             ]);
 
             const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
